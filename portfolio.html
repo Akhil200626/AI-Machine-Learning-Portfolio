@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Akhil Adapur — AI & ML Portfolio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+/* THEME */
+:root{
+--cream:#F5F0E8;
+--ink:#0E0C0A;
+--rust:#C44B2A;
+--gold:#C9A84C;
+--warm:#8C8070;
+--mid:#2A2520;
+--card:#161310;
+}
+
+body{
+background:var(--ink);
+color:var(--cream);
+font-family:'DM Sans',sans-serif;
+cursor:none;
+overflow-x:hidden;
+}
+
+/* CURSOR */
+.cursor,.cursor-ring{position:fixed;pointer-events:none;z-index:9999}
+.cursor{width:10px;height:10px;background:var(--rust);border-radius:50%}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(196,75,42,.4);border-radius:50%}
+
+/* LOADER */
+.loader{
+position:fixed;inset:0;background:var(--ink);
+display:flex;align-items:center;justify-content:center;
+z-index:9000;transition:.8s
+}
+.loader.hide{opacity:0;visibility:hidden}
+.loader span{
+font-family:'Playfair Display',serif;
+font-size:4rem;font-weight:900;
+opacity:0;animation:slideUp .9s forwards
+}
+.loader span:nth-child(n){animation-delay:calc(.1s * var(--i))}
+@keyframes slideUp{to{opacity:1;transform:none}}
+
+/* NAV */
+nav{
+position:fixed;top:0;left:0;right:0;
+padding:28px 60px;
+display:flex;justify-content:space-between;
+z-index:100
+}
+.nav-logo{
+font-family:'Playfair Display',serif;
+font-size:1.2rem;font-weight:700;
+text-decoration:none;color:var(--cream)
+}
+.nav-logo span{color:var(--rust)}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{
+font-family:'DM Mono',monospace;
+font-size:.72rem;
+letter-spacing:.15em;
+text-transform:uppercase;
+color:var(--warm);
+text-decoration:none
+}
+.nav-links a:hover{color:var(--cream)}
+
+/* HERO */
+.hero{
+min-height:100vh;
+display:grid;
+grid-template-columns:1fr 1fr;
+}
+.hero-left{
+padding:140px 60px 80px;
+display:flex;flex-direction:column;justify-content:flex-end
+}
+.hero-eyebrow{
+font-family:'DM Mono',monospace;
+font-size:.7rem;
+letter-spacing:.2em;
+text-transform:uppercase;
+color:var(--rust);
+margin-bottom:20px
+}
+.hero-title{
+font-family:'Playfair Display',serif;
+font-size:clamp(4rem,7vw,7.5rem);
+font-weight:900;
+line-height:.92;
+margin-bottom:30px
+}
+.hero-title em{font-style:italic;color:var(--rust)}
+.hero-desc{
+max-width:460px;
+color:var(--warm);
+line-height:1.7;
+margin-bottom:40px
+}
+.hero-cta{display:flex;gap:20px}
+
+/* BUTTONS */
+.btn{
+padding:16px 36px;
+font-family:'DM Mono',monospace;
+font-size:.72rem;
+letter-spacing:.12em;
+text-transform:uppercase;
+text-decoration:none;
+border:none
+}
+.btn-primary{background:var(--rust);color:var(--cream)}
+.btn-ghost{border:1px solid rgba(245,240,232,.2);color:var(--cream)}
+.btn-primary:hover{background:var(--gold)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.hero-right{display:flex;align-items:center;justify-content:center}
+
+/* CINEMATIC AVATAR */
+.hero-avatar{
+width:340px;height:440px;
+position:relative;
+perspective:1200px;
+}
+.hero-avatar-inner{
+position:absolute;inset:0;
+background:#1a1210;
+overflow:hidden;
+transform-style:preserve-3d;
+transition:transform .6s cubic-bezier(.16,1,.3,1)
+}
+.hero-avatar-inner::after{
+content:'';
+position:absolute;inset:-50%;
+background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.15),transparent 60%);
+transform:translateX(-100%);
+transition:transform .8s ease;
+}
+.hero-avatar:hover .hero-avatar-inner{
+transform:rotateY(10deg) rotateX(6deg) scale(1.05)
+}
+.hero-avatar:hover .hero-avatar-inner::after{
+transform:translateX(100%)
+}
+.hero-avatar-inner img{
+width:100%;height:100%;
+object-fit:cover;
+filter:contrast(1.05) saturate(1.05)
+}
+.hero-avatar-label{
+position:absolute;bottom:-16px;right:-16px;
+background:var(--gold);color:var(--ink);
+padding:10px 20px;
+font-family:'DM Mono',monospace;
+font-size:.65rem;
+letter-spacing:.12em;
+text-transform:uppercase
+}
+
+/* SCROLL REVEAL */
+.reveal{
+opacity:0;
+transform:translateY(40px);
+transition:.9s cubic-bezier(.16,1,.3,1)
+}
+.reveal.in{opacity:1;transform:none}
+
+/* SECTIONS */
+section{padding:120px 60px}
+.section-label{
+font-family:'DM Mono',monospace;
+font-size:.7rem;
+letter-spacing:.22em;
+text-transform:uppercase;
+color:var(--rust);
+margin-bottom:14px
+}
+.section-title{
+font-family:'Playfair Display',serif;
+font-size:clamp(2.5rem,5vw,4.5rem);
+font-weight:900;
+margin-bottom:40px
+}
+
+/* PROJECTS */
+.work{background:var(--mid)}
+.project{
+background:var(--card);
+padding:48px;
+border:1px solid rgba(245,240,232,.06);
+margin-bottom:24px;
+transition:transform .4s ease
+}
+.project:hover{transform:translateY(-6px)}
+.project h3{
+font-family:'Playfair Display',serif;
+font-size:2rem;
+margin-bottom:10px
+}
+.project-meta{
+font-family:'DM Mono',monospace;
+font-size:.65rem;
+letter-spacing:.12em;
+text-transform:uppercase;
+color:var(--rust);
+margin-bottom:14px
+}
+.project p{
+color:var(--warm);
+line-height:1.7;
+margin-bottom:16px
+}
+.project-tags{
+display:flex;
+gap:10px;
+flex-wrap:wrap
+}
+.tag{
+font-family:'DM Mono',monospace;
+font-size:.6rem;
+padding:6px 14px;
+border:1px solid rgba(245,240,232,.15);
+color:var(--warm)
+}
+
+/* CONTACT */
+.contact{background:var(--card);text-align:center}
+.contact-title{
+font-family:'Playfair Display',serif;
+font-size:clamp(3rem,6vw,5rem);
+font-weight:900;margin-bottom:20px
+}
+.contact-email{
+font-family:'Playfair Display',serif;
+font-size:1.4rem;
+color:var(--gold);
+text-decoration:none
+}
+
+/* FOOTER */
+footer{
+padding:32px 60px;
+border-top:1px solid rgba(245,240,232,.06);
+display:flex;justify-content:space-between;
+font-family:'DM Mono',monospace;
+font-size:.65rem;
+color:rgba(140,128,112,.6)
+}
+
+@media(max-width:900px){
+.hero{grid-template-columns:1fr}
+.hero-right{display:none}
+section,nav{padding:80px 30px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<div class="loader" id="loader">
+<span style="--i:1">A</span><span style="--i:2">K</span><span style="--i:3">H</span><span style="--i:4">I</span><span style="--i:5">L</span>
+</div>
+
+<nav>
+<a href="#" class="nav-logo">Akhil<span>.</span>A</a>
+<ul class="nav-links">
+<li><a href="#work">Projects</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+
+<section class="hero reveal">
+<div class="hero-left">
+<p class="hero-eyebrow">AI & ML Engineering Student</p>
+<h1 class="hero-title">Engineering<br><em>intelligent</em><br>systems.</h1>
+<p class="hero-desc">
+Focused on building applied machine learning systems,
+data-driven solutions, and real-world AI applications.
+</p>
+<div class="hero-cta">
+<a href="#work" class="btn btn-primary">View Projects</a>
+<a href="#contact" class="btn btn-ghost">Contact</a>
+</div>
+</div>
+
+<div class="hero-right">
+<div class="hero-avatar">
+<div class="hero-avatar-inner">
+<img src="919071169606-1263833011.jpg" alt="Akhil Adapur">
+</div>
+<div class="hero-avatar-label">Open to Internships</div>
+</div>
+</div>
+</section>
+
+<section class="work reveal" id="work">
+<p class="section-label">Projects</p>
+<h2 class="section-title">Selected Work</h2>
+
+<div class="project">
+<div class="project-meta">Machine Learning · Data Analysis</div>
+<h3>Cancer Analysis – India</h3>
+<p>
+Performed exploratory data analysis on Indian cancer datasets to identify
+regional trends, high-risk demographics, and growth patterns. Built
+visual dashboards and statistical summaries for healthcare insights.
+</p>
+<div class="project-tags">
+<span class="tag">Python</span>
+<span class="tag">Pandas</span>
+<span class="tag">Seaborn</span>
+<span class="tag">Matplotlib</span>
+</div>
+</div>
+
+<div class="project">
+<div class="project-meta">Predictive Modeling</div>
+<h3>Student Performance Prediction</h3>
+<p>
+Developed regression models to predict student academic performance
+using behavioral, attendance, and demographic features. Evaluated
+models using accuracy metrics and feature importance analysis.
+</p>
+<div class="project-tags">
+<span class="tag">Scikit-learn</span>
+<span class="tag">Python</span>
+<span class="tag">Data Preprocessing</span>
+</div>
+</div>
+
+<div class="project">
+<div class="project-meta">Computer Vision</div>
+<h3>Face Recognition System</h3>
+<p>
+Implemented real-time face detection and recognition using OpenCV and
+deep learning techniques. System supports live camera input and
+multi-face identification.
+</p>
+<div class="project-tags">
+<span class="tag">OpenCV</span>
+<span class="tag">Deep Learning</span>
+<span class="tag">Python</span>
+</div>
+</div>
+
+</section>
+
+<section class="contact reveal" id="contact">
+<h2 class="contact-title">Let’s Connect</h2>
+<p class="hero-desc">
+Open to internships, research collaboration, and AI engineering roles.
+</p>
+<a href="mailto:akhiladapur.iet@srinivasuniversity.edu.in"
+   class="contact-email">
+akhiladapur.iet@srinivasuniversity.edu.in
+</a>
+</section>
+
+<footer>
+<p>© 2026 Akhil Adapur</p>
+<p>Designed & built with intent</p>
+</footer>
+
+<script>
+/* CURSOR */
+const c=document.querySelector('.cursor'),r=document.querySelector('.cursor-ring');
+let x=0,y=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+x=e.clientX;y=e.clientY;
+c.style.left=x+'px';c.style.top=y+'px';
+});
+(function loop(){
+rx+=(x-rx)*.12;ry+=(y-ry)*.12;
+r.style.left=rx+'px';r.style.top=ry+'px';
+requestAnimationFrame(loop);
+})();
+
+/* LOADER */
+window.onload=()=>setTimeout(
+()=>document.getElementById('loader').classList.add('hide'),1200
+);
+
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting)e.target.classList.add('in');
+});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>
